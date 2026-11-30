@@ -1,0 +1,6 @@
+Metric,Value
+Total samples,7107
+Unique sequences,6518
+Duplicate samples,589
+Train-test overlapping hashes,122
+Conflicting label groups,33
