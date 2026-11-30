@@ -1,0 +1,21 @@
+API Call,Frequency
+getasynckeystate,25960812
+ntdelayexecution,9949529
+ntclose,5670034
+ntreadfile,4237820
+process32nextw,4071832
+ntallocatevirtualmemory,3218200
+findfirstfileexw,3217135
+ntquerydirectoryfile,2579754
+deviceiocontrol,2401248
+ntcreatefile,2393394
+copyfilea,2368958
+getkeystate,2309930
+getsystemmetrics,2179306
+__exception__,2113874
+readprocessmemory,1969630
+ntwritefile,1910460
+ldrgetprocedureaddress,1881829
+findwindowa,1724014
+ldrgetdllhandle,1659658
+ntfreevirtualmemory,1610922
