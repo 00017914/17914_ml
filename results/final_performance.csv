@@ -1,0 +1,4 @@
+Dataset,Macro F1
+Training,0.9909130776884598
+Cross-validation,0.6532022891100391
+Testing,0.672308997515134

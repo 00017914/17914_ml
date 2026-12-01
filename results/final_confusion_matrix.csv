@@ -1,0 +1,9 @@
+,Adware,Backdoor,Downloader,Dropper,Spyware,Trojan,Virus,Worms
+Adware,35,2,6,4,2,0,3,0
+Backdoor,0,120,6,17,9,22,1,11
+Downloader,0,3,135,16,4,14,3,8
+Dropper,0,7,3,119,19,13,3,3
+Spyware,0,16,8,16,84,13,3,16
+Trojan,0,22,16,24,15,91,6,18
+Virus,0,5,1,3,3,12,142,10
+Worms,0,10,4,18,5,10,9,129

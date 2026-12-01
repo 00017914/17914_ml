@@ -1,0 +1,9 @@
+Metric,Value
+Original samples,7107
+Cleaned samples,6485
+Removed samples,622
+Conflicting label groups,33
+Training samples,5188
+Testing samples,1297
+Overlapping hashes before cleaning,122
+Overlapping hashes after cleaning,0

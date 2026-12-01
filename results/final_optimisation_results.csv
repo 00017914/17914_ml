@@ -1,0 +1,4 @@
+Model,Training F1,Validation F1,Overfitting Gap,Validation Std,Best Parameters
+Extra Trees,0.9910909768435923,0.6532022891100391,0.3378886877335532,0.013122315932255983,"{'selection__k': 'all', 'classifier__min_samples_split': 10, 'classifier__min_samples_leaf': 1, 'classifier__max_features': 0.1, 'classifier__max_depth': 50, 'classifier__class_weight': None}"
+Random Forest,0.9893107436313391,0.6418379044635956,0.3474728391677435,0.009953024389055048,"{'selection__k': 'all', 'classifier__min_samples_split': 10, 'classifier__min_samples_leaf': 1, 'classifier__max_features': 0.1, 'classifier__max_depth': 50, 'classifier__class_weight': None}"
+Logistic Regression,0.9195999003887246,0.633989499232912,0.2856104011558126,0.007912884951842388,"{'selection__k': 'all', 'classifier__class_weight': None, 'classifier__C': 10}"
