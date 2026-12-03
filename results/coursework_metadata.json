@@ -1,0 +1,11 @@
+{
+  "model": "Extra Trees",
+  "parameters": {},
+  "seed": 42,
+  "split_sizes": {
+    "Train": 4539,
+    "Validation": 973,
+    "Test": 973
+  },
+  "sklearn_version": "1.9.1"
+}
