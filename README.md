@@ -1,531 +1,168 @@
+# Malware Family Classification Using Machine Learning
 
-# Malware Behaviour Classification System
+A machine learning coursework project that classifies malware into eight families using sequences of Windows API calls. The project includes exploratory data analysis, data cleaning, feature engineering, model training, hyperparameter optimisation, evaluation and an interactive multi-page Streamlit application.
 
-A machine learning-based cybersecurity application for classifying
-malware families using dynamic Windows API-call sequences.
+## Project objectives
 
-The project combines exploratory data analysis, sequential feature
-engineering, machine learning, hyperparameter optimisation and an
-interactive multi-page Streamlit application.
+- Explore malware API call patterns and behavioural characteristics.
+- Prepare a clean, reproducible dataset and extract numerical features from API sequences.
+- Compare multiple classification algorithms and select a model using validation performance.
+- Evaluate generalisation on held-out test data and identify difficult malware families.
+- Provide an interactive interface for data exploration, training, prediction and evaluation.
 
-## 1. Project Information
+## Dataset
 
-| Information | Details |
-|---|---|
-| Student ID | 00017914 |
-| University | Westminster International University in Tashkent |
-| Module | Machine Learning and Data Analytics |
-| Coursework | Coursework 1 |
-| Year | 2026 |
-| Programming Language | Python |
-| Final Model | Extra Trees Classifier |
-| Application Framework | Streamlit |
+The project uses the [Malware API Classification dataset](https://github.com/ocatak/malware_api_class) published by the `ocatak` GitHub account.
 
-## 2. Project Overview
+The eight malware families are Adware, Backdoor, Downloader, Dropper, Spyware, Trojan, Virus and Worms.
 
-Malware classification is an important cybersecurity task that helps
-security analysts identify and understand malicious software behaviour.
+Download and extract the dataset into the project root. The deployment notebook expects:
 
-Traditional signature-based approaches may struggle to identify
-previously unseen malware variants. Machine learning provides an
-alternative approach by identifying behavioural patterns from
-collected execution traces.
+| File | Description |
+| --- | --- |
+| `all_analysis_data.txt` | One space-separated API call sequence per line |
+| `labels (1).csv` | One malware family label per row, without a header |
 
-This project investigates the effectiveness of machine learning
-algorithms in classifying malware families based on Windows
-API-call sequences.
+The trace and label files must contain the same number of records in matching order. If the downloaded labels file has a different name, rename it to `labels (1).csv` or update the notebook paths. No executable malware is required.
 
-### Project Objectives
+## Methodology
 
-- Perform exploratory data analysis on malware API-call sequences.
-- Investigate class imbalance and behavioural characteristics.
-- Identify duplicate samples and potential data leakage.
-- Extract frequency-based, sequential and behavioural features.
-- Train and compare multiple machine learning classifiers.
-- Perform hyperparameter optimisation.
-- Investigate and reduce model overfitting.
-- Develop an interactive Streamlit classification application.
+The following describes the validation-based workflow used by the deployment notebook.
 
-## 3. Dataset
+### A–B. Data loading and exploratory data analysis
 
-The project uses the Malware API Call Classification Dataset.
+The dataset is inspected for missing labels, class imbalance, sequence length distributions, outliers, skewness and correlations between behavioural features. API frequency analysis uses training traces only.
 
-Original repository:
+### C. Data preparation
 
-https://github.com/ocatak/malware_api_class
+Empty sequences and missing labels are removed. Identical traces with conflicting labels are excluded, and remaining exact duplicates are reduced to one representative per trace.
 
-The dataset contains dynamic Windows API-call sequences collected
-from malware execution traces.
+The cleaned dataset is split using stratified sampling and random seed 42:
 
-### Dataset Characteristics
+| Subset | Proportion | Purpose |
+| --- | ---: | --- |
+| Training | 70% | Fit models and preprocessing |
+| Validation | 15% | Compare models and tune hyperparameters |
+| Testing | 15% | Independent final evaluation |
 
-| Characteristic | Value |
-|---|---:|
-| Original samples | 7,107 |
-| Cleaned samples | 6,485 |
-| Removed samples | 622 |
-| Malware families | 8 |
-| Final training samples | 5,188 |
-| Final testing samples | 1,297 |
-| Training proportion | 80% |
-| Testing proportion | 20% |
+Feature engineering produces 9,221 numerical features:
 
-### Malware Family Distribution
-
-| Malware Family | Before Cleaning | After Cleaning |
-|---|---:|---:|
-| Adware | 379 | 260 |
-| Backdoor | 1,001 | 929 |
-| Downloader | 1,001 | 913 |
-| Dropper | 891 | 835 |
-| Spyware | 832 | 781 |
-| Trojan | 1,001 | 963 |
-| Virus | 1,001 | 880 |
-| Worms | 1,001 | 924 |
-| Total | 7,107 | 6,485 |
-
-The dataset contains malware samples only. Therefore, the project
-addresses multi-class malware family classification rather than
-binary malware detection.
-
-## 4. Data Preprocessing
-
-The original dataset was processed using memory-efficient,
-line-by-line file reading due to its large uncompressed size.
-
-The preprocessing pipeline included:
-
-1. Loading malware labels and API-call sequences.
-2. Checking sample counts and missing values.
-3. Analysing malware family distribution.
-4. Investigating API-call sequence lengths.
-5. Generating SHA-256 sequence fingerprints.
-6. Identifying duplicate sequences.
-7. Removing groups with conflicting malware labels.
-8. Retaining one sample from each remaining duplicate group.
-9. Creating a stratified training and testing partition.
-
-### Duplicate Detection
-
-| Metric | Value |
-|---|---:|
-| Original samples | 7,107 |
-| Unique sequence fingerprints | 6,518 |
-| Duplicate rows beyond the first occurrence | 589 |
-| Conflicting label groups | 33 |
-| Total removed samples | 622 |
-| Overlapping hashes before cleaning | 122 |
-| Overlapping hashes after cleaning | 0 |
-
-Exact duplicate removal eliminated identical sequence overlap
-between the final training and testing partitions.
-
-However, near-duplicate sequences were not independently detected.
-
-## 5. Feature Engineering
-
-Several feature representations were investigated throughout
-the machine learning experiments.
-
-### API Unigrams
-
-Represent the frequency of individual API calls within each
-execution sequence.
-
-### API Bigrams
-
-Represent consecutive API-call pairs, allowing the model to
-capture local sequential behaviour.
-
-### Behavioural Features
-
-Four behavioural characteristics were included in the final model:
-
-- Total sequence length.
-- Number of unique API calls.
-- API diversity.
-- Maximum API-call frequency.
-
-### Feature Hashing
-
-Feature hashing was used to create fixed-dimensional feature
-representations without requiring a fitted vocabulary.
-
-| Feature Category | Dimensions |
-|---|---:|
+| Feature group | Dimensions |
+| --- | ---: |
 | Hashed API unigrams | 1,024 |
 | Hashed API bigrams | 8,192 |
-| Behavioural features | 4 |
-| Total | 9,220 |
+| Behavioural features | 5 |
 
-### Feature Transformation
+The behavioural features are sequence length, unique API count, API diversity, repetition ratio and maximum API frequency. Sparse matrices reduce memory usage. The default pipeline applies `log1p` to count-based behavioural features, TF-IDF to API features and MaxAbsScaler to behavioural features. Fitted preprocessing is learned from training data rather than test data.
 
-TF-IDF transformation was applied separately to unigram and
-bigram features.
+### D. Model training and optimisation
 
-MaxAbsScaler was used to scale behavioural features while
-preserving compatibility with sparse feature matrices.
+| Model | Hyperparameters investigated |
+| --- | --- |
+| Majority-class baseline | Most frequent class |
+| Multinomial Naive Bayes | Alpha: 0.01, 0.1 |
+| Logistic Regression | C: 0.1, 10 |
+| Linear SVM | C: 0.1, 10 |
+| Extra Trees | Maximum depth: 25, unrestricted; minimum leaf size: 1, 2 |
 
-Preprocessing and feature selection were incorporated into
-scikit-learn pipelines to prevent information leakage during
-cross-validation.
+Default configurations are compared with tuned configurations using validation Macro F1. The best configuration is retained for each algorithm. The final model is selected using validation results only, and selected configurations are refitted on the combined training and validation subsets before testing.
 
-## 6. Machine Learning Models
+### E. Evaluation
 
-The following classifiers were investigated:
+Evaluation includes accuracy, macro precision, macro recall, Macro F1, per-family classification reports, raw and normalised confusion matrices, development-stage comparisons and classification difficulty analysis. Macro F1 gives equal weight to each malware family.
 
-- Dummy Classifier (baseline).
-- Multinomial Naive Bayes.
-- Logistic Regression.
-- Linear Support Vector Machine.
-- RBF Support Vector Machine.
-- Random Forest.
-- Extra Trees.
+The earlier validation-based experiment selected Extra Trees, with validation accuracy of 63.72% and Macro F1 of 65.63%. Its training F1 of 100% indicates a substantial generalisation gap. These are historical validation results, not final test scores; the application calculates current results dynamically.
 
-Model performance was evaluated using stratified five-fold
-cross-validation.
+## F. Streamlit deployment
 
-Macro F1 was selected as the primary evaluation metric because
-it gives equal importance to each malware family regardless
-of class frequency.
+The **Malware Behaviour Lab** application reuses the notebook-based workflow and visualisations.
 
-### Evaluation Metrics
+| Page | Functionality |
+| --- | --- |
+| Home | Project overview and navigation |
+| Data exploration | Dataset statistics, family filters and EDA graphs |
+| Data preparation | Cleaning, stratified splitting, feature engineering and configurable transformations |
+| Model training | Default models, optional hyperparameter optimisation and validation/test comparisons |
+| Malware prediction | Sample or custom API sequences and model selection |
+| Model evaluation | Confusion matrices, per-family metrics, difficulty analysis and CSV export |
 
-- Accuracy.
-- Macro Precision.
-- Macro Recall.
-- Macro F1-score.
-- Weighted F1-score.
-- Confusion matrix.
-- Training-validation performance gap.
+Sidebar buttons and previous/next buttons provide navigation. Training results are retained in the current Streamlit session. Reloading the dataset or preparing it again requires retraining.
 
-## 7. Final Optimisation Results
+## Installation and usage
 
-Randomised hyperparameter search was conducted for the final
-candidate classifiers.
-
-| Model | Previous Validation F1 | Final Validation F1 |
-|---|---:|---:|
-| Logistic Regression | 63.73% | 63.40% |
-| Random Forest | 62.18% | 64.18% |
-| Extra Trees | 63.34% | 65.32% |
-
-Extra Trees achieved the highest observed cross-validation
-Macro F1-score and was selected as the final classifier.
-
-The final optimisation included changes to feature representation
-and hyperparameters. Therefore, performance improvements cannot
-be attributed exclusively to hyperparameter tuning.
-
-### Overfitting Analysis
-
-| Model | Training F1 | Validation F1 | Overfitting Gap |
-|---|---:|---:|---:|
-| Logistic Regression | 91.96% | 63.40% | 28.56 pp |
-| Random Forest | 98.93% | 64.18% | 34.75 pp |
-| Extra Trees | 99.11% | 65.32% | 33.79 pp |
-
-Although optimisation reduced the overfitting gap of the
-ensemble classifiers, substantial overfitting remained.
-
-## 8. Final Model
-
-The selected model is an Extra Trees Classifier.
-
-### Selected Hyperparameters
-
-| Hyperparameter | Value |
-|---|---|
-| Number of estimators | 200 |
-| Maximum depth | 50 |
-| Minimum samples split | 10 |
-| Minimum samples leaf | 1 |
-| Maximum features | 0.1 |
-| Class weight | None |
-| Feature selection | All |
-| Random state | 42 |
-
-The final trained pipeline is exported using Joblib.
-
-The model bundle contains:
-
-- Trained preprocessing and classification pipeline.
-- Unigram feature hasher.
-- Bigram feature hasher.
-- Behavioural feature configuration.
-- Supported malware families.
-- Selected hyperparameters.
-- Model evaluation information.
-- Scikit-learn version.
-
-The final testing metrics are available in:
-
-`results/final_test_results.csv`
-
-Additional evaluation results are available through the
-Streamlit Model Evaluation page.
-
-## 9. Streamlit Application
-
-The project includes an interactive five-page Streamlit
-application.
-
-### Home Page
-
-- Project overview.
-- Dataset information.
-- Supported malware families.
-- Key evaluation metrics.
-- Final model comparison.
-
-### Dataset and Exploratory Data Analysis
-
-- Malware family distribution.
-- Dataset cleaning statistics.
-- API-call frequencies.
-- Sequence length analysis.
-- Training and testing distribution.
-
-### Model Comparison
-
-- Initial machine learning experiments.
-- Cleaned dataset experiments.
-- Feature engineering comparison.
-- Hyperparameter optimisation.
-- Overfitting analysis.
-
-### Model Evaluation
-
-- Final testing metrics.
-- Classification report.
-- Interactive confusion matrices.
-- Learning curve analysis.
-- Feature importance.
-- Downloadable evaluation results.
-
-### Malware Prediction
-
-- Manual API-call sequence input.
-- TXT file upload.
-- Input sequence statistics.
-- Predicted malware family.
-- Estimated class probabilities.
-- API-call frequency analysis.
-- Downloadable prediction report.
-
-The application analyses text-based API-call sequences.
-It does not execute uploaded malware or executable files.
-
-## 10. Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Python | Main programming language |
-| Jupyter Notebook | Research and application development |
-| NumPy | Numerical operations |
-| Pandas | Data manipulation |
-| SciPy | Sparse feature matrices |
-| Scikit-learn | Machine learning |
-| Matplotlib | Data visualisation |
-| Seaborn | Statistical visualisation |
-| Plotly | Interactive visualisation |
-| Streamlit | Web application |
-| Joblib | Model serialisation |
-| Git and GitHub | Version control |
-
-## 11. Project Structure
-
-```text
-17914_ml/
-|
-|-- malware_analysis.ipynb
-|-- streamlit_application.ipynb
-|
-|-- app.py
-|-- utils.py
-|
-|-- pages/
-|   |-- 1_Dataset_and_EDA.py
-|   |-- 2_Model_Comparison.py
-|   |-- 3_Model_Evaluation.py
-|   |-- 4_Malware_Prediction.py
-|
-|-- models/
-|   |-- final_malware_model.pkl
-|
-|-- results/
-|   |-- model_metadata.json
-|   |-- final_test_results.csv
-|   |-- final_performance.csv
-|   |-- final_classification_report.csv
-|   |-- final_confusion_matrix.csv
-|   |-- final_confusion_matrix_normalised.csv
-|   |-- final_optimisation_results.csv
-|   |-- optimisation_comparison.csv
-|   |-- learning_curve.csv
-|   |-- final_feature_importance.csv
-|   |-- feature_category_importance.csv
-|   |-- application_test_results.csv
-|   |-- ...
-|
-|-- .streamlit/
-|   |-- config.toml
-|
-|-- requirements.txt
-|-- .gitignore
-|-- LICENSE
-|-- README.md
-```
-
-The original API-call dataset and local virtual environment
-are excluded from version control.
-
-## 12. Installation and Setup
-
-### Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/00017914/17914_ml.git
 cd 17914_ml
 ```
 
-### Create a Virtual Environment
+Alternatively, open the existing project folder in VS Code.
 
-```bash
-python -m venv venv
-```
-
-### Activate the Virtual Environment
-
-Windows PowerShell:
+### 2. Create a virtual environment (Windows PowerShell)
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 ```
 
-Linux or macOS:
+### 3. Install dependencies
 
-```bash
-source venv/bin/activate
+```powershell
+requirements.txt`, use `python -m pip install -r requirements.txt` instead.
+
+### 4. Run the notebooks
+
+Open `malware_analysis.ipynb` to explore the coursework experiments. Open `streamlit_deployment.ipynb` in VS Code or Jupyter, select the virtual environment as the kernel and run all cells in order from the project root. The deployment notebook generates `streamlit_engine.py` and `streamlit_app.py`.
+
+### 5. Launch the application
+
+```powershell
+python -m streamlit run streamlit_app.py
 ```
 
-### Install Application Dependencies
+Open [http://localhost:8501](http://localhost:8501). Load the dataset, prepare the features, train the models and then use prediction and evaluation pages.
 
-```bash
-python -m pip install -r requirements.txt
+### Example prediction input
+
+```text
+NtOpenFile NtReadFile NtReadFile NtClose
 ```
 
-### Run the Application
+Other accepted examples include `RegOpenKeyExW RegQueryValueExW RegCloseKey` and `CreateFileW WriteFile CloseHandle`. These are illustrative sequences, not verified malware samples. Enter at least one space-separated API call. Predictions are restricted to the eight trained families.
 
-Ensure that the trained model and exported results are
-available in their respective directories.
+## Project structure
 
-```bash
-python -m streamlit run app.py
+```text
+17914_ml/
+├── malware_analysis.ipynb       # Main analysis notebook
+├── streamlit_deployment.ipynb   # Application generation notebook
+├── streamlit_app.py             # Generated Streamlit interface
+├── streamlit_engine.py          # Generated analysis engine
+├── all_analysis_data.txt        # Downloaded API traces
+├── labels (1).csv               # Downloaded labels
+├── requirements.txt             # Dependencies (if maintained)
+├── LICENSE                      # Repository licence, if provided
+└── README.md                    # Project documentation
 ```
 
-Open the application in a web browser:
+## Limitations and future work
 
-http://localhost:8501
+The models are limited to the dataset's eight known families. Overfitting, class imbalance, hash collisions and possible near-duplicate leakage may affect generalisation. Future work includes wider hyperparameter searches, cross-validation, longer API patterns, near-duplicate detection and evaluation on newer independent datasets.
 
-The original raw dataset is not required to run the
-Streamlit application.
+## Ethical considerations
 
-## 13. Reproducing the Machine Learning Experiments
+This project is intended for defensive cybersecurity research and education. Handle malware-related data responsibly and respect the dataset's licence. Do not execute malware samples outside an isolated environment. Predictions should support, not replace, professional judgement. The classifier is not a benign-versus-malicious detector and cannot reliably recognise unknown malware families.
 
-To reproduce the complete machine learning workflow:
+## Reproducibility and licensing
 
-1. Obtain the original dataset from its source repository.
-2. Extract `all_analysis_data.txt`.
-3. Place the API-call file in the project root directory.
-4. Place the corresponding label file in the project root
-   directory using the filename `labels (1).csv`.
-5. Install the notebook dependencies.
-6. Open `malware_analysis.ipynb`.
-7. Execute the notebook cells in sequential order.
-8. Verify the generated model and evaluation results.
-9. Open `streamlit_application.ipynb`.
-10. Execute the application generation and testing cells.
+The deployment workflow uses a fixed random seed, stratified splitting and explicit preprocessing and model configurations. Keep dependency versions and meaningful Git commits to support reproducibility. Avoid committing virtual environments, large raw datasets or generated model files unnecessarily.
 
-The original dataset is approximately 2 GB when extracted.
+See the repository's `LICENSE` file for the applicable project licence, if provided. The dataset is subject to its own upstream licensing terms.
 
-Feature extraction and hyperparameter optimisation may require
-significant processing time and available memory.
+## Reference
 
-Random state 42 was used for relevant model training,
-dataset splitting and cross-validation procedures.
-
-## 14. Application Testing
-
-The application development notebook includes:
-
-- Python syntax validation.
-- Model loading tests.
-- Feature dimension verification.
-- Prediction integration tests.
-- Probability distribution validation.
-- Empty input handling tests.
-- Automated Streamlit page execution tests.
-
-Application testing results are exported to:
-
-`results/application_test_results.csv`
-
-## 15. Limitations
-
-The following limitations should be considered:
-
-- The dataset contains no benign software samples.
-- The model cannot distinguish benign software from malware.
-- Predictions are restricted to eight known malware families.
-- Significant training-validation performance gaps remain.
-- Near-duplicate sequences were not independently detected.
-- Feature hashing may introduce collisions.
-- Bigrams capture local rather than long-term dependencies.
-- Estimated class probabilities have not been calibrated.
-- Short or incomplete API-call sequences may produce
-  unreliable predictions.
-- The final dataset was derived from previously explored data
-  rather than an independently collected external test dataset.
-
-The application is an educational prototype and should not
-replace professional malware analysis tools.
-
-## 16. Future Improvements
-
-Potential future improvements include:
-
-- Incorporating benign software samples.
-- Detecting previously unseen malware families.
-- Investigating near-duplicate malware samples.
-- Collecting additional malware execution traces.
-- Exploring longer API-call n-grams.
-- Investigating deep learning sequence models.
-- Applying probability calibration.
-- Performing external dataset validation.
-- Improving model generalisation and computational efficiency.
-
-## 17. License
-
-The original project source code is intended to be released
-under the MIT License. See the LICENSE file for details.
-
-The original dataset remains subject to its own licensing
-and attribution requirements.
-
-## 18. Acknowledgements
-
-The malware API-call dataset and its original contributors
-are acknowledged through the following repository:
-
-https://github.com/ocatak/malware_api_class
-
-This project was developed for the Machine Learning and Data
-Analytics coursework at Westminster International University
-in Tashkent.
-
-## Disclaimer
-
-This project is intended exclusively for educational and
-research purposes. It does not execute malware and is not
-designed to replace production cybersecurity solutions.
+- [ocatak/malware_api_class — Malware API Classification dataset](https://github.com/ocatak/malware_api_class)
+- [scikit-learn documentation](https://scikit-learn.org/stable/)
+- [Streamlit documentation](https://docs.streamlit.io/)
